@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venda Flow — Setup da Loja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05050d;--surface:#0d0d1e;--border:rgba(255,255,255,0.08);
+  --primary:#7c3aed;--primary-l:#9f67ff;--primary-glow:rgba(124,58,237,0.35);
+  --secondary:#06d6a0;--text:#f0f0ff;--muted:rgba(240,240,255,0.5);--danger:#ff4757;
+}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.15;pointer-events:none;animation:float 18s ease-in-out infinite;}
+.orb1{width:500px;height:500px;background:var(--primary);top:-100px;left:-100px;}
+.orb2{width:400px;height:400px;background:var(--secondary);bottom:-100px;right:-100px;animation-delay:-9s;}
+@keyframes float{0%,100%{transform:translate(0,0)}50%{transform:translate(20px,-20px)}}
+
+.container{
+  position:relative;z-index:10;width:100%;max-width:620px;margin:20px;
+  background:rgba(13,13,30,.9);backdrop-filter:blur(20px);
+  border:1px solid var(--border);border-radius:24px;padding:50px 52px;
+  box-shadow:0 40px 80px rgba(0,0,0,.5);
+}
+
+/* Header */
+.setup-header{text-align:center;margin-bottom:36px;}
+.logo-wrap{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:20px;}
+.logo-img{width:56px;height:56px;object-fit:contain;}
+.logo-svg{
+  width:52px;height:52px;background:linear-gradient(135deg,var(--primary),var(--primary-l));
+  border-radius:14px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 24px var(--primary-glow);
+}
+.logo-name{font-size:26px;font-weight:800;background:linear-gradient(135deg,#fff,rgba(255,255,255,.75));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.setup-header h2{font-size:22px;font-weight:700;margin-bottom:8px;}
+.setup-header p{color:var(--muted);font-size:14px;}
+
+/* Progress */
+.progress-bar{display:flex;gap:6px;margin-bottom:36px;}
+.prog-step{
+  flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.1);
+  transition:background .4s;
+}
+.prog-step.done{background:var(--secondary);}
+.prog-step.active{background:var(--primary);box-shadow:0 0 8px var(--primary-glow);}
+
+/* Steps */
+.step{display:none;animation:fadeUp .35s ease;}
+.step.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.step-title{font-size:20px;font-weight:700;margin-bottom:6px;}
+.step-sub{color:var(--muted);font-size:14px;margin-bottom:28px;}
+
+/* Inputs */
+.fgroup{margin-bottom:18px;}
+.flabel{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:8px;}
+.finput,.fselect{
+  width:100%;padding:13px 16px;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:11px;color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;
+  transition:all .3s;outline:none;
+}
+.finput:focus,.fselect:focus{border-color:var(--primary);background:rgba(124,58,237,.08);box-shadow:0 0 0 3px var(--primary-glow);}
+.finput::placeholder{color:var(--muted);}
+.fselect{cursor:pointer;}
+.fselect option{background:#0d0d1e;color:var(--text);}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+/* Type grid */
+.type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:4px;}
+.type-card{
+  padding:16px 10px;background:rgba(255,255,255,.04);border:1px solid var(--border);
+  border-radius:12px;text-align:center;cursor:pointer;transition:all .3s;
+}
+.type-card:hover{border-color:var(--primary);background:rgba(124,58,237,.08);}
+.type-card.selected{border-color:var(--primary);background:rgba(124,58,237,.15);box-shadow:0 0 0 3px var(--primary-glow);}
+.type-card .icon{font-size:28px;margin-bottom:6px;}
+.type-card .label{font-size:12px;font-weight:500;color:var(--muted);}
+.type-card.selected .label{color:var(--text);}
+
+/* Meta input with prefix */
+.input-prefix{display:flex;align-items:center;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:11px;overflow:hidden;transition:all .3s;}
+.input-prefix:focus-within{border-color:var(--primary);background:rgba(124,58,237,.08);box-shadow:0 0 0 3px var(--primary-glow);}
+.prefix-label{padding:13px 14px;background:rgba(255,255,255,.05);color:var(--muted);font-size:15px;border-right:1px solid var(--border);white-space:nowrap;}
+.prefix-input{flex:1;padding:13px 14px;background:none;border:none;color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;outline:none;}
+
+/* Success step */
+.success-icon{
+  width:80px;height:80px;background:linear-gradient(135deg,var(--primary),var(--secondary));
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;box-shadow:0 12px 40px var(--primary-glow);
+  animation:scaleIn .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes scaleIn{from{transform:scale(0)}to{transform:scale(1)}}
+.store-preview{
+  background:rgba(124,58,237,.1);border:1px solid rgba(124,58,237,.3);
+  border-radius:14px;padding:20px;text-align:center;margin:20px 0;
+}
+.store-preview-name{font-size:22px;font-weight:700;color:var(--primary-l);}
+.store-preview-type{font-size:14px;color:var(--muted);margin-top:4px;}
+
+/* Buttons */
+.btn-row{display:flex;gap:12px;margin-top:24px;}
+.btn-back{
+  padding:13px 24px;background:rgba(255,255,255,.07);border:1px solid var(--border);
+  border-radius:11px;color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;font-weight:500;
+  cursor:pointer;transition:all .3s;
+}
+.btn-back:hover{background:rgba(255,255,255,.12);}
+.btn-next{
+  flex:1;padding:13px;background:linear-gradient(135deg,var(--primary),var(--primary-l));
+  border:none;border-radius:11px;color:#fff;font-family:'Outfit',sans-serif;
+  font-size:16px;font-weight:600;cursor:pointer;transition:all .3s;
+  box-shadow:0 8px 26px var(--primary-glow);
+}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 16px 36px var(--primary-glow);}
+.btn-next:active{transform:translateY(0);}
+
+.toast{
+  position:fixed;bottom:28px;right:28px;background:rgba(13,13,30,.97);
+  border:1px solid var(--danger);border-radius:12px;padding:13px 20px;
+  font-size:14px;z-index:999;transform:translateX(160%);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+.toast.show{transform:translateX(0);}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="container">
+  <div class="setup-header">
+    <div class="logo-wrap">
+      <img src="logo.png" alt="Venda Flow" class="logo-img" onerror="this.style.display='none';document.getElementById('logo-fallback').style.display='flex'">
+      <div class="logo-svg" id="logo-fallback" style="display:none">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polygon points="12 2 22 20 2 20"/><line x1="12" y1="8" x2="12" y2="13"/></svg>
+      </div>
+      <span class="logo-name">Venda Flow</span>
+    </div>
+    <h2>Vamos configurar sua loja! 🚀</h2>
+    <p>Precisamos de algumas informações para personalizar o sistema</p>
+  </div>
+
+  <div class="progress-bar">
+    <div class="prog-step active" id="ps1"></div>
+    <div class="prog-step" id="ps2"></div>
+    <div class="prog-step" id="ps3"></div>
+    <div class="prog-step" id="ps4"></div>
+    <div class="prog-step" id="ps5"></div>
+  </div>
+
+  <!-- Step 1: Nome da loja -->
+  <div class="step active" id="step1">
+    <h3 class="step-title">Qual é o nome da sua loja?</h3>
+    <p class="step-sub">Esse nome aparecerá em todo o sistema</p>
+    <div class="fgroup">
+      <label class="flabel">Nome da loja</label>
+      <input type="text" class="finput" id="s-nome" placeholder="Ex: Loja da Maria, Mercadinho João...">
+    </div>
+    <div class="fgroup">
+      <label class="flabel">Seu nome (dono da loja)</label>
+      <input type="text" class="finput" id="s-dono" placeholder="Como prefere ser chamado(a)?">
+    </div>
+    <div class="btn-row">
+      <button class="btn-next" onclick="next(1)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Tipo de negócio -->
+  <div class="step" id="step2">
+    <h3 class="step-title">Que tipo de negócio é o seu?</h3>
+    <p class="step-sub">Selecione a categoria mais próxima</p>
+    <div class="type-grid" id="type-grid">
+      <div class="type-card" onclick="selectType(this,'Roupas e Moda')"><div class="icon">👗</div><div class="label">Roupas e Moda</div></div>
+      <div class="type-card" onclick="selectType(this,'Alimentos')"><div class="icon">🍔</div><div class="label">Alimentos</div></div>
+      <div class="type-card" onclick="selectType(this,'Eletrônicos')"><div class="icon">📱</div><div class="label">Eletrônicos</div></div>
+      <div class="type-card" onclick="selectType(this,'Beleza')"><div class="icon">💄</div><div class="label">Beleza</div></div>
+      <div class="type-card" onclick="selectType(this,'Mercado/Varejo')"><div class="icon">🛒</div><div class="label">Mercado/Varejo</div></div>
+      <div class="type-card" onclick="selectType(this,'Serviços')"><div class="icon">🔧</div><div class="label">Serviços</div></div>
+      <div class="type-card" onclick="selectType(this,'Calçados')"><div class="icon">👟</div><div class="label">Calçados</div></div>
+      <div class="type-card" onclick="selectType(this,'Pet Shop')"><div class="icon">🐾</div><div class="label">Pet Shop</div></div>
+      <div class="type-card" onclick="selectType(this,'Outro')"><div class="icon">🏪</div><div class="label">Outro</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="back(2)">← Voltar</button>
+      <button class="btn-next" onclick="next(2)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Localização -->
+  <div class="step" id="step3">
+    <h3 class="step-title">Onde fica sua loja?</h3>
+    <p class="step-sub">Cidade e estado da sua loja</p>
+    <div class="frow">
+      <div class="fgroup">
+        <label class="flabel">Cidade</label>
+        <input type="text" class="finput" id="s-cidade" placeholder="Ex: São Paulo">
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Estado</label>
+        <select class="fselect" id="s-estado">
+          <option value="">Selecione</option>
+          <option>AC</option><option>AL</option><option>AM</option><option>AP</option>
+          <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+          <option>GO</option><option>MA</option><option>MG</option><option>MS</option>
+          <option>MT</option><option>PA</option><option>PB</option><option>PE</option>
+          <option>PI</option><option>PR</option><option>RJ</option><option>RN</option>
+          <option>RO</option><option>RR</option><option>RS</option><option>SC</option>
+          <option>SE</option><option>SP</option><option>TO</option>
+        </select>
+      </div>
+    </div>
+    <div class="fgroup">
+      <label class="flabel">Forma de pagamento preferida dos clientes</label>
+      <select class="fselect" id="s-pagamento">
+        <option value="PIX">PIX</option>
+        <option value="Dinheiro">Dinheiro</option>
+        <option value="Cartão">Cartão de Crédito/Débito</option>
+        <option value="Misto">Misto (todos)</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="back(3)">← Voltar</button>
+      <button class="btn-next" onclick="next(3)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- Step 4: Meta -->
+  <div class="step" id="step4">
+    <h3 class="step-title">Qual é sua meta de vendas?</h3>
+    <p class="step-sub">Isso ajuda a acompanhar seu progresso mensal</p>
+    <div class="fgroup">
+      <label class="flabel">Meta mensal de vendas</label>
+      <div class="input-prefix">
+        <span class="prefix-label">R$</span>
+        <input type="number" class="prefix-input" id="s-meta" placeholder="Ex: 5000" min="0">
+      </div>
+    </div>
+    <div class="fgroup">
+      <label class="flabel">Quantidade média de vendas por dia</label>
+      <input type="number" class="finput" id="s-freq" placeholder="Ex: 10" min="0">
+    </div>
+    <div class="btn-row">
+      <button class="btn-back" onclick="back(4)">← Voltar</button>
+      <button class="btn-next" onclick="next(4)">Próximo →</button>
+    </div>
+  </div>
+
+  <!-- Step 5: Confirmação -->
+  <div class="step" id="step5">
+    <div style="text-align:center;">
+      <div class="success-icon">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h3 class="step-title">Tudo pronto! 🎉</h3>
+      <p class="step-sub">Sua loja foi configurada com sucesso</p>
+      <div class="store-preview">
+        <div class="store-preview-name" id="preview-nome">—</div>
+        <div class="store-preview-type" id="preview-tipo">—</div>
+      </div>
+      <p style="color:var(--muted);font-size:13px;margin-bottom:8px;">Agora você pode começar a registrar suas vendas e acompanhar os resultados!</p>
+    </div>
+    <div class="btn-row" style="margin-top:16px;">
+      <button class="btn-next" onclick="finishSetup()">Entrar no painel →</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="api.js"></script>
+<script>
+if(!localStorage.getItem('vf_user')){location.href='index.html';}
+
+let currentStep=1;
+let selectedType='';
+
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+function updateProgress(step){
+  for(let i=1;i<=5;i++){
+    const el=document.getElementById('ps'+i);
+    el.className='prog-step'+(i<step?' done':i===step?' active':'');
+  }
+}
+function showStep(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  updateProgress(n);
+  currentStep=n;
+}
+function selectType(el,type){
+  document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedType=type;
+}
+function next(from){
+  if(from===1){
+    const nome=document.getElementById('s-nome').value.trim();
+    const dono=document.getElementById('s-dono').value.trim();
+    if(!nome){toast('⚠️ Por favor, informe o nome da sua loja');return;}
+    if(!dono){toast('⚠️ Por favor, informe seu nome');return;}
+  }
+  if(from===2&&!selectedType){toast('⚠️ Selecione o tipo do seu negócio');return;}
+  if(from===3){
+    const cidade=document.getElementById('s-cidade').value.trim();
+    const estado=document.getElementById('s-estado').value;
+    if(!cidade||!estado){toast('⚠️ Informe cidade e estado');return;}
+  }
+  if(from===4){
+    const meta=document.getElementById('s-meta').value;
+    if(!meta||meta<=0){toast('⚠️ Informe uma meta válida');return;}
+    // Show preview on step 5
+    const nome=document.getElementById('s-nome').value.trim();
+    const tipo=selectedType;
+    const cidade=document.getElementById('s-cidade').value.trim();
+    const estado=document.getElementById('s-estado').value;
+    document.getElementById('preview-nome').textContent=nome;
+    document.getElementById('preview-tipo').textContent=tipo+' · '+cidade+'/'+estado;
+  }
+  showStep(from+1);
+}
+function back(from){showStep(from-1);}
+async function finishSetup(){
+  const user=JSON.parse(localStorage.getItem('vf_user'));
+  const store={
+    nome:document.getElementById('s-nome').value.trim(),
+    dono:document.getElementById('s-dono').value.trim(),
+    tipo:selectedType,
+    cidade:document.getElementById('s-cidade').value.trim(),
+    estado:document.getElementById('s-estado').value,
+    pagamento:document.getElementById('s-pagamento').value,
+    meta:parseFloat(document.getElementById('s-meta').value)||5000,
+    freq:parseInt(document.getElementById('s-freq').value)||10,
+    moeda:'R$',
+    criadoEm:new Date().toISOString()
+  };
+  try{
+    const saved=await StoreAPI.save(user.id,store);
+    localStorage.setItem('vf_store',JSON.stringify(saved));
+  }catch(e){
+    localStorage.setItem('vf_store',JSON.stringify(store));
+  }
+  location.href='dashboard.html';
+}
+</script>
+</body>
+</html>

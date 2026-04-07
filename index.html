@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venda Flow — Controle de Vendas</title>
+<meta name="description" content="Venda Flow — Plataforma inteligente para controlar suas vendas, clientes e finanças.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05050d;--surface:#0d0d1e;--card:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.08);--primary:#7c3aed;--primary-l:#9f67ff;
+  --primary-glow:rgba(124,58,237,0.35);--secondary:#06d6a0;--accent:#f72585;
+  --text:#f0f0ff;--muted:rgba(240,240,255,0.5);--danger:#ff4757;
+}
+body{
+  font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;position:relative;
+}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);opacity:.18;pointer-events:none;animation:float 18s ease-in-out infinite;}
+.orb1{width:600px;height:600px;background:var(--primary);top:-150px;left:-150px;animation-delay:0s;}
+.orb2{width:500px;height:500px;background:var(--secondary);bottom:-150px;right:-150px;animation-delay:-9s;}
+.orb3{width:350px;height:350px;background:var(--accent);top:40%;left:40%;animation-delay:-5s;}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(25px,-25px) scale(1.04)}66%{transform:translate(-20px,20px) scale(.97)}}
+.wrap{
+  position:relative;z-index:10;width:100%;max-width:1020px;min-height:620px;
+  display:grid;grid-template-columns:1fr 1fr;margin:20px;border-radius:24px;
+  overflow:hidden;border:1px solid var(--border);
+  box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04);
+}
+/* ── BRAND PANEL ── */
+.brand{
+  background:linear-gradient(135deg,rgba(124,58,237,.28),rgba(6,214,160,.14));
+  backdrop-filter:blur(20px);padding:60px 48px;
+  display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;
+}
+.brand::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 30% 60%,rgba(124,58,237,.2),transparent 65%);
+  pointer-events:none;
+}
+.logo{display:flex;align-items:center;gap:12px;position:relative;z-index:1;}
+.logo-icon{
+  width:48px;height:48px;background:linear-gradient(135deg,var(--primary),var(--secondary));
+  border-radius:14px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 28px var(--primary-glow);
+}
+.logo-name{font-size:24px;font-weight:800;background:linear-gradient(135deg,#fff,rgba(255,255,255,.75));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.brand-mid{position:relative;z-index:1;}
+.brand-mid h1{font-size:34px;font-weight:800;line-height:1.25;margin-bottom:14px;}
+.brand-mid h1 span{background:linear-gradient(135deg,var(--secondary),var(--primary-l));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.brand-mid p{color:var(--muted);font-size:15px;line-height:1.65;}
+.features{display:flex;flex-direction:column;gap:11px;position:relative;z-index:1;}
+.feat{display:flex;align-items:center;gap:10px;font-size:14px;color:rgba(240,240,255,.75);}
+.feat-dot{width:7px;height:7px;border-radius:50%;background:var(--secondary);flex-shrink:0;}
+/* ── FORM PANEL ── */
+.panel{
+  background:rgba(13,13,30,.85);backdrop-filter:blur(20px);
+  padding:60px 48px;display:flex;flex-direction:column;justify-content:center;
+}
+.tabs{display:flex;background:rgba(255,255,255,.05);border-radius:12px;padding:4px;margin-bottom:30px;}
+.tab{
+  flex:1;padding:10px;border:none;background:none;color:var(--muted);
+  font-family:'Outfit',sans-serif;font-size:15px;font-weight:500;
+  border-radius:9px;cursor:pointer;transition:all .3s;
+}
+.tab.active{background:var(--primary);color:#fff;box-shadow:0 4px 18px var(--primary-glow);}
+.aform{display:none;}
+.aform.active{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.ftitle{font-size:24px;font-weight:700;margin-bottom:6px;}
+.fsub{color:var(--muted);font-size:14px;margin-bottom:26px;}
+.btn-google{
+  width:100%;padding:13px;background:rgba(255,255,255,.07);border:1px solid var(--border);
+  border-radius:12px;color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;font-weight:500;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .3s;margin-bottom:18px;
+}
+.btn-google:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.2);transform:translateY(-1px);}
+.btn-google svg{width:20px;height:20px;}
+.divider{display:flex;align-items:center;gap:12px;margin-bottom:18px;color:var(--muted);font-size:13px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.fg{margin-bottom:14px;}
+.fl{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:7px;}
+.fi{
+  width:100%;padding:12px 15px;background:rgba(255,255,255,.05);border:1px solid var(--border);
+  border-radius:10px;color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;
+  transition:all .3s;outline:none;
+}
+.fi:focus{border-color:var(--primary);background:rgba(124,58,237,.08);box-shadow:0 0 0 3px var(--primary-glow);}
+.fi::placeholder{color:var(--muted);}
+.btn-p{
+  width:100%;padding:14px;background:linear-gradient(135deg,var(--primary),var(--primary-l));
+  border:none;border-radius:12px;color:#fff;font-family:'Outfit',sans-serif;
+  font-size:16px;font-weight:600;cursor:pointer;transition:all .3s;
+  box-shadow:0 8px 26px var(--primary-glow);margin-top:6px;
+}
+.btn-p:hover{transform:translateY(-2px);box-shadow:0 16px 40px var(--primary-glow);}
+.btn-p:active{transform:translateY(0);}
+.toast{
+  position:fixed;bottom:28px;right:28px;background:rgba(13,13,30,.97);
+  border:1px solid var(--primary);border-radius:12px;padding:13px 20px;
+  font-size:14px;z-index:999;transform:translateX(160%);
+  transition:transform .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+.toast.show{transform:translateX(0);}
+.toast.err{border-color:var(--danger);}
+@media(max-width:700px){.wrap{grid-template-columns:1fr}.brand{display:none}.panel{padding:40px 28px}}
+/* ── GOOGLE MODAL ── */
+.g-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(6px);
+}
+.g-overlay.open{opacity:1;pointer-events:all;}
+.g-modal{
+  background:#fff;border-radius:16px;padding:40px 36px;width:100%;max-width:420px;
+  box-shadow:0 24px 60px rgba(0,0,0,.4);transform:scale(.95);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  display:flex;flex-direction:column;align-items:center;
+}
+.g-overlay.open .g-modal{transform:scale(1);}
+.g-logo{display:flex;align-items:center;gap:10px;margin-bottom:24px;}
+.g-logo-svg{width:32px;height:32px;}
+.g-logo-text{font-family:'Outfit',sans-serif;font-size:26px;font-weight:700;color:#202124;letter-spacing:-1px;}
+.g-title{font-family:'Outfit',sans-serif;font-size:22px;font-weight:600;color:#202124;text-align:center;margin-bottom:6px;}
+.g-sub{font-family:'Outfit',sans-serif;font-size:14px;color:#5f6368;text-align:center;margin-bottom:28px;}
+.g-field{width:100%;margin-bottom:16px;}
+.g-label{display:block;font-family:'Outfit',sans-serif;font-size:13px;color:#5f6368;margin-bottom:6px;}
+.g-input{
+  width:100%;padding:13px 15px;border:1px solid #dadce0;border-radius:8px;
+  font-family:'Outfit',sans-serif;font-size:15px;color:#202124;outline:none;
+  transition:border-color .2s,box-shadow .2s;
+}
+.g-input:focus{border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.2);}
+.g-input::placeholder{color:#9aa0a6;}
+.g-actions{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:8px;}
+.g-cancel{
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;color:#1a73e8;
+  background:none;border:none;cursor:pointer;padding:8px 12px;border-radius:8px;
+  transition:background .2s;
+}
+.g-cancel:hover{background:rgba(26,115,232,.08);}
+.g-next{
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;color:#fff;
+  background:#1a73e8;border:none;border-radius:8px;padding:10px 24px;
+  cursor:pointer;transition:background .2s;box-shadow:0 1px 3px rgba(0,0,0,.2);
+}
+.g-next:hover{background:#1765cc;}
+.g-err{font-family:'Outfit',sans-serif;font-size:13px;color:#d93025;margin-top:-8px;margin-bottom:10px;display:none;}
+.g-step{display:none;width:100%;}
+.g-step.active{display:block;}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="wrap">
+  <!-- Brand -->
+  <div class="brand">
+    <div class="logo">
+      <img src="logo.png" alt="Venda Flow" style="width:52px;height:52px;object-fit:contain;border-radius:10px;" onerror="this.style.display='none';document.getElementById('logo-svg-fb').style.display='flex'">
+      <div class="logo-icon" id="logo-svg-fb" style="display:none">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polygon points="12 2 22 20 2 20"/></svg>
+      </div>
+      <span class="logo-name">Venda Flow</span>
+    </div>
+    <div class="brand-mid">
+      <h1>Controle suas vendas com <span>inteligência</span></h1>
+      <p>Gerencie clientes, registre vendas, analise seus resultados e acompanhe o crescimento do seu negócio.</p>
+    </div>
+    <div class="features">
+      <div class="feat"><div class="feat-dot"></div>Gráficos e estatísticas completas</div>
+      <div class="feat"><div class="feat-dot"></div>Controle de fiado e agendamentos</div>
+      <div class="feat"><div class="feat-dot"></div>Histórico detalhado de vendas</div>
+      <div class="feat"><div class="feat-dot"></div>Ranking dos melhores clientes</div>
+      <div class="feat"><div class="feat-dot"></div>Relatórios por dia, semana e mês</div>
+    </div>
+  </div>
+
+  <!-- Form Panel -->
+  <div class="panel">
+    <div class="tabs">
+      <button class="tab active" id="tab-login" onclick="switchTab('login')">Entrar</button>
+      <button class="tab" id="tab-register" onclick="switchTab('register')">Criar conta</button>
+    </div>
+
+    <!-- Login -->
+    <div class="aform active" id="form-login">
+      <h2 class="ftitle">Bem-vindo de volta!</h2>
+      <p class="fsub">Entre na sua conta para continuar</p>
+      <button class="btn-google" id="btn-google-login" onclick="loginWithGoogle()">
+        <svg viewBox="0 0 24 24"><path fill="#EA4335" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#4285F4" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Continuar com Google
+      </button>
+      <div class="divider">ou entre com e-mail</div>
+      <div class="fg"><label class="fl">E-mail</label><input type="email" class="fi" id="login-email" placeholder="seu@email.com"></div>
+      <div class="fg"><label class="fl">Senha</label><input type="password" class="fi" id="login-password" placeholder="••••••••"></div>
+      <button class="btn-p" id="btn-login" onclick="loginWithEmail()">Entrar na minha conta</button>
+    </div>
+
+    <!-- Register -->
+    <div class="aform" id="form-register">
+      <h2 class="ftitle">Criar sua conta</h2>
+      <p class="fsub">Comece agora a controlar suas vendas</p>
+      <button class="btn-google" id="btn-google-reg" onclick="loginWithGoogle()">
+        <svg viewBox="0 0 24 24"><path fill="#EA4335" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#4285F4" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+        Registrar com Google
+      </button>
+      <div class="divider">ou use seu e-mail</div>
+      <div class="fg"><label class="fl">Seu nome</label><input type="text" class="fi" id="reg-name" placeholder="João Silva"></div>
+      <div class="fg"><label class="fl">E-mail</label><input type="email" class="fi" id="reg-email" placeholder="seu@email.com"></div>
+      <div class="fg"><label class="fl">Senha</label><input type="password" class="fi" id="reg-password" placeholder="Mínimo 6 caracteres"></div>
+      <button class="btn-p" id="btn-register" onclick="registerWithEmail()">Criar minha conta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Google Sign-In Modal -->
+<div class="g-overlay" id="g-overlay" onclick="if(event.target===this)closeGoogleModal()">
+  <div class="g-modal">
+    <div class="g-logo">
+      <svg class="g-logo-svg" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+      <span class="g-logo-text">Google</span>
+    </div>
+
+    <!-- Step 1: Email -->
+    <div class="g-step active" id="g-step1">
+      <div class="g-title">Entrar com o Google</div>
+      <div class="g-sub">Use sua Conta do Google para acessar o Venda Flow</div>
+      <div class="g-field">
+        <label class="g-label">Endereço de e-mail</label>
+        <input type="email" class="g-input" id="g-email" placeholder="exemplo@gmail.com" onkeydown="if(event.key==='Enter')gNext1()">
+        <div class="g-err" id="g-err1">Informe um e-mail válido</div>
+      </div>
+      <div class="g-actions">
+        <button class="g-cancel" onclick="closeGoogleModal()">Cancelar</button>
+        <button class="g-next" onclick="gNext1()">Próximo</button>
+      </div>
+    </div>
+
+    <!-- Step 2: Name -->
+    <div class="g-step" id="g-step2">
+      <div class="g-title">Confirme seu nome</div>
+      <div class="g-sub" id="g-step2-email" style="font-weight:600;color:#202124;"></div>
+      <div class="g-field" style="margin-top:16px;">
+        <label class="g-label">Seu nome completo</label>
+        <input type="text" class="g-input" id="g-nome" placeholder="João Silva" onkeydown="if(event.key==='Enter')gConfirm()">
+        <div class="g-err" id="g-err2">Informe seu nome</div>
+      </div>
+      <div class="g-actions">
+        <button class="g-cancel" onclick="gBack()">← Voltar</button>
+        <button class="g-next" onclick="gConfirm()">Entrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="api.js"></script>
+<script>
+async function checkSession(){
+  const u=localStorage.getItem('vf_user');
+  if(!u) return;
+  const user=JSON.parse(u);
+  try{
+    // Verifica se a loja já está configurada no servidor
+    const store=await StoreAPI.get(user.id);
+    if(store){ localStorage.setItem('vf_store',JSON.stringify(store)); location.href='dashboard.html'; }
+    else { location.href='setup.html'; }
+  }catch(e){ location.href='setup.html'; }
+}
+checkSession();
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(e=>e.classList.remove('active'));
+  document.querySelectorAll('.aform').forEach(e=>e.classList.remove('active'));
+  document.getElementById('tab-'+t).classList.add('active');
+  document.getElementById('form-'+t).classList.add('active');
+}
+function toast(msg,err=false){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.className='toast'+(err?' err':'')+' show';
+  setTimeout(()=>el.classList.remove('show'),3500);
+}
+function setLoading(id, loading){
+  const btn=document.getElementById(id);
+  if(!btn)return;
+  btn.disabled=loading;
+  btn.style.opacity=loading?'.6':'1';
+  btn.textContent=loading?'Aguarde...':btn.dataset.label||btn.textContent;
+}
+async function go(user){
+  localStorage.setItem('vf_user',JSON.stringify(user));
+  // pega loja do servidor
+  try{
+    const store=await StoreAPI.get(user.id);
+    if(store) localStorage.setItem('vf_store',JSON.stringify(store));
+    else localStorage.removeItem('vf_store');
+  }catch(e){ localStorage.removeItem('vf_store'); }
+  toast('✅ Bem-vindo ao Venda Flow!');
+  setTimeout(()=>{location.href=localStorage.getItem('vf_store')?'dashboard.html':'setup.html';},700);
+}
+// ── Google Modal ──
+function loginWithGoogle(){
+  document.getElementById('g-email').value='';
+  document.getElementById('g-nome').value='';
+  document.getElementById('g-err1').style.display='none';
+  document.getElementById('g-err2').style.display='none';
+  document.getElementById('g-step1').classList.add('active');
+  document.getElementById('g-step2').classList.remove('active');
+  document.getElementById('g-overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('g-email').focus(),200);
+}
+function closeGoogleModal(){document.getElementById('g-overlay').classList.remove('open');}
+function gNext1(){
+  const email=document.getElementById('g-email').value.trim();
+  const re=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(!email||!re.test(email)){document.getElementById('g-err1').style.display='block';return;}
+  document.getElementById('g-err1').style.display='none';
+  document.getElementById('g-step2-email').textContent=email;
+  document.getElementById('g-step1').classList.remove('active');
+  document.getElementById('g-step2').classList.add('active');
+  setTimeout(()=>document.getElementById('g-nome').focus(),100);
+}
+function gBack(){
+  document.getElementById('g-step2').classList.remove('active');
+  document.getElementById('g-step1').classList.add('active');
+}
+async function gConfirm(){
+  const email=document.getElementById('g-email').value.trim();
+  const nome=document.getElementById('g-nome').value.trim();
+  if(!nome){document.getElementById('g-err2').style.display='block';return;}
+  document.getElementById('g-err2').style.display='none';
+  closeGoogleModal();
+  try{
+    const {user}=await Auth.google(nome,email);
+    go(user);
+  }catch(e){toast('❌ Erro: '+e.message,true);}
+}
+async function loginWithEmail(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-password').value;
+  if(!email||!pass){toast('⚠️ Preencha e-mail e senha',true);return;}
+  try{
+    const {user}=await Auth.login(email,pass);
+    go(user);
+  }catch(e){toast('❌ '+(e.message||'E-mail ou senha incorretos'),true);}
+}
+async function registerWithEmail(){
+  const nome=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim();
+  const pass=document.getElementById('reg-password').value;
+  if(!nome||!email||!pass){toast('⚠️ Preencha todos os campos',true);return;}
+  if(pass.length<6){toast('⚠️ Senha: mínimo 6 caracteres',true);return;}
+  try{
+    const {user}=await Auth.register(nome,email,pass);
+    go(user);
+  }catch(e){toast('❌ '+(e.message||'Erro ao cadastrar'),true);}
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    if(document.getElementById('form-login').classList.contains('active'))loginWithEmail();
+    else registerWithEmail();
+  }
+});
+</script>
+</body>
+</html>

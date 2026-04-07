@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venda Flow — Painel</title>
+<link rel="stylesheet" href="dashboard.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="api.js"></script>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-header">
+    <div class="sb-logo">
+      <img src="logo.png" alt="logo" onerror="this.style.display='none';document.getElementById('lb').style.display='flex'">
+      <div class="sb-logo-icon" id="lb" style="display:none">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><polygon points="12 2 22 20 2 20"/></svg>
+      </div>
+      <span class="sb-logo-name">Venda Flow</span>
+    </div>
+    <div class="sb-store">
+      <div class="sb-store-label">Sua Loja</div>
+      <div class="sb-store-name" id="sb-store-name">Carregando...</div>
+    </div>
+  </div>
+  <nav class="sb-nav">
+    <button class="nav-item active" onclick="nav('overview')" id="nav-overview">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+      Visão Geral
+    </button>
+    <button class="nav-item" onclick="nav('nova-venda')" id="nav-nova-venda">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Nova Venda
+    </button>
+    <button class="nav-item" onclick="nav('historico')" id="nav-historico">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Histórico
+    </button>
+    <button class="nav-item" onclick="nav('clientes')" id="nav-clientes">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Clientes
+    </button>
+    <button class="nav-item" onclick="nav('fiado')" id="nav-fiado">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      Fiado
+      <span class="nav-badge" id="fiado-badge" style="display:none">0</span>
+    </button>
+    <button class="nav-item" onclick="nav('agendamentos')" id="nav-agendamentos">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Agendamentos
+      <span class="nav-badge" id="agenda-badge" style="display:none">0</span>
+    </button>
+    <button class="nav-item" onclick="nav('config')" id="nav-config">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+      Configurações
+    </button>
+  </nav>
+  <div class="sb-footer">
+    <div class="user-row">
+      <div class="user-avatar" id="user-avatar">?</div>
+      <div class="user-info">
+        <div class="user-name" id="user-name">Usuário</div>
+        <div class="user-plan">Plano Gratuito</div>
+      </div>
+      <button class="user-logout" onclick="logout()" title="Sair">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      </button>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar">
+    <span class="topbar-title" id="topbar-title">Visão Geral</span>
+    <div class="topbar-actions">
+      <div class="period-tabs">
+        <button class="period-tab active" id="ptab-hoje" onclick="setPeriod('hoje',this)">Hoje</button>
+        <button class="period-tab" id="ptab-semana" onclick="setPeriod('semana',this)">Semana</button>
+        <button class="period-tab" id="ptab-mes" onclick="setPeriod('mes',this)">Mês</button>
+        <button class="period-tab" id="ptab-custom" onclick="setPeriod('custom',this)" style="display:flex;align-items:center;gap:6px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Dia específico
+        </button>
+      </div>
+      <input type="date" id="custom-date" style="
+        padding:8px 12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+        border-radius:9px;color:var(--text);font-family:'Outfit',sans-serif;font-size:13px;
+        outline:none;cursor:pointer;display:none;transition:all .3s;
+        color-scheme:dark;
+      " onchange="onCustomDateChange(this.value)">
+      <button class="topbar-btn primary" onclick="nav('nova-venda')">+ Nova Venda</button>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <!-- ── VISÃO GERAL ── -->
+    <section class="section active" id="section-overview">
+      <div class="cards-grid" id="cards-container"></div>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-title">Vendas ao longo do tempo</div>
+          <div class="chart-sub" id="chart-line-sub">Últimos 30 dias</div>
+          <div class="chart-wrap"><canvas id="chartLine"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Formas de Pagamento</div>
+          <div class="chart-sub">Distribuição por tipo</div>
+          <div class="chart-wrap"><canvas id="chartDoughnut"></canvas></div>
+        </div>
+      </div>
+      <div class="charts-grid2">
+        <div class="chart-card">
+          <div class="chart-title">Vendas por dia da semana</div>
+          <div class="chart-sub">Total acumulado</div>
+          <div class="chart-wrap"><canvas id="chartBar"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Comparativo semanal</div>
+          <div class="chart-sub">Últimas 4 semanas</div>
+          <div class="chart-wrap"><canvas id="chartWeek"></canvas></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="table-card">
+          <div class="table-head"><h3>🏆 Top Clientes da Semana</h3></div>
+          <div style="padding:0 16px 8px;" id="ranking-container"></div>
+        </div>
+        <div class="table-card">
+          <div class="table-head"><h3>🕑 Últimas Transações</h3></div>
+          <table class="tbl" id="recent-table">
+            <thead><tr><th>Cliente</th><th>Valor</th><th>Status</th></tr></thead>
+            <tbody id="recent-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── NOVA VENDA ── -->
+    <section class="section" id="section-nova-venda">
+      <div class="form-section">
+        <div class="form-card">
+          <h3>Registrar Nova Venda</h3>
+          <p>Preencha os dados da venda abaixo</p>
+          <div class="type-toggle">
+            <div class="tt-opt sel" id="tt-normal" onclick="setTipo('normal')">
+              <div class="tt-icon">💵</div><div class="tt-label">Venda Normal</div>
+            </div>
+            <div class="tt-opt" id="tt-fiado" onclick="setTipo('fiado')">
+              <div class="tt-icon">🤝</div><div class="tt-label">Fiado</div>
+            </div>
+            <div class="tt-opt" id="tt-agendado" onclick="setTipo('agendado')">
+              <div class="tt-icon">📅</div><div class="tt-label">Agendado</div>
+            </div>
+          </div>
+          <div class="fg">
+            <label class="fl">Valor da Venda (R$)</label>
+            <div class="prefix-wrap">
+              <span class="prefix-lbl">R$</span>
+              <input type="number" class="prefix-inp" id="venda-valor" placeholder="0,00" min="0" step="0.01">
+            </div>
+          </div>
+          <div class="fgrid">
+            <div class="fg">
+              <label class="fl">Cliente</label>
+              <input type="text" class="fi" id="venda-cliente" placeholder="Nome do cliente" list="clientes-list">
+              <datalist id="clientes-list"></datalist>
+            </div>
+            <div class="fg">
+              <label class="fl">Forma de Pagamento</label>
+              <select class="fsl" id="venda-pagamento">
+                <option value="PIX">PIX</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Cartão Crédito">Cartão Crédito</option>
+                <option value="Cartão Débito">Cartão Débito</option>
+                <option value="Outro">Outro</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg">
+            <label class="fl">Produto / Descrição (opcional)</label>
+            <input type="text" class="fi" id="venda-produto" placeholder="Ex: Camiseta azul tamanho M">
+          </div>
+          <div class="fg" id="wrap-vencimento" style="display:none">
+            <label class="fl">Data de vencimento (fiado)</label>
+            <input type="date" class="fi" id="venda-vencimento">
+          </div>
+          <div class="fg" id="wrap-agendamento" style="display:none">
+            <label class="fl">Data e hora do agendamento</label>
+            <input type="datetime-local" class="fi" id="venda-agendamento">
+          </div>
+          <div class="fg">
+            <label class="fl">Observações</label>
+            <input type="text" class="fi" id="venda-obs" placeholder="Alguma observação?">
+          </div>
+          <div style="display:flex;gap:12px;margin-top:6px;">
+            <button class="btn btn-primary" onclick="salvarVenda()">✅ Registrar Venda</button>
+            <button class="btn btn-secondary" onclick="limparVenda()">🗑 Limpar</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── HISTÓRICO ── -->
+    <section class="section" id="section-historico">
+      <div class="filter-bar">
+        <input type="text" class="filter-input" id="hist-search" placeholder="🔍 Buscar cliente..." oninput="renderHistorico()">
+        <select class="filter-select" id="hist-tipo" onchange="renderHistorico()">
+          <option value="">Todos os tipos</option>
+          <option value="normal">Normal</option>
+          <option value="fiado">Fiado</option>
+          <option value="agendado">Agendado</option>
+        </select>
+        <select class="filter-select" id="hist-status" onchange="renderHistorico()">
+          <option value="">Todos os status</option>
+          <option value="pago">Pago</option>
+          <option value="pendente">Pendente</option>
+          <option value="agendado">Agendado</option>
+        </select>
+        <select class="filter-select" id="hist-periodo" onchange="renderHistorico()">
+          <option value="todos">Todo período</option>
+          <option value="hoje">Hoje</option>
+          <option value="semana">Esta semana</option>
+          <option value="mes">Este mês</option>
+        </select>
+        <button class="btn btn-secondary btn-sm" onclick="exportCSV()">📥 Exportar</button>
+      </div>
+      <div class="table-card">
+        <div class="table-head">
+          <h3>Histórico de Vendas</h3>
+          <span id="hist-count" style="font-size:13px;color:var(--muted)">0 registros</span>
+        </div>
+        <table class="tbl">
+          <thead><tr><th>Data</th><th>Cliente</th><th>Produto</th><th>Valor</th><th>Tipo</th><th>Status</th><th>Pagamento</th><th>Ações</th></tr></thead>
+          <tbody id="hist-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── CLIENTES ── -->
+    <section class="section" id="section-clientes">
+      <div class="filter-bar">
+        <input type="text" class="filter-input" id="cli-search" placeholder="🔍 Buscar cliente..." oninput="renderClientes()">
+        <button class="btn btn-primary btn-sm" onclick="openAddCliente()">+ Adicionar Cliente</button>
+      </div>
+      <div class="client-grid" id="client-grid"></div>
+    </section>
+
+    <!-- ── FIADO ── -->
+    <section class="section" id="section-fiado">
+      <div class="cards-grid" style="margin-bottom:24px;">
+        <div class="card" style="--card-color:#f59e0b">
+          <div class="card-icon" style="background:rgba(245,158,11,.15)">💰</div>
+          <div class="card-label">Total a Receber</div>
+          <div class="card-value" id="fiado-total">R$ 0</div>
+          <div class="card-sub" id="fiado-count">0 pendências</div>
+        </div>
+        <div class="card" style="--card-color:#ff4757">
+          <div class="card-icon" style="background:rgba(255,71,87,.15)">⚠️</div>
+          <div class="card-label">Vencidos</div>
+          <div class="card-value" id="fiado-vencidos">0</div>
+          <div class="card-sub">Precisam de atenção</div>
+        </div>
+      </div>
+      <div id="fiado-list"></div>
+    </section>
+
+    <!-- ── AGENDAMENTOS ── -->
+    <section class="section" id="section-agendamentos">
+      <div class="cards-grid" style="margin-bottom:24px;">
+        <div class="card" style="--card-color:#7c3aed">
+          <div class="card-icon" style="background:rgba(124,58,237,.15)">📅</div>
+          <div class="card-label">Agendamentos</div>
+          <div class="card-value" id="agenda-total">0</div>
+          <div class="card-sub">Próximos</div>
+        </div>
+        <div class="card" style="--card-color:#06d6a0">
+          <div class="card-icon" style="background:rgba(6,214,160,.15)">💰</div>
+          <div class="card-label">Valor Previsto</div>
+          <div class="card-value" id="agenda-valor">R$ 0</div>
+          <div class="card-sub">Total agendado</div>
+        </div>
+      </div>
+      <div id="agenda-list"></div>
+    </section>
+
+    <!-- ── CONFIGURAÇÕES ── -->
+    <section class="section" id="section-config">
+      <div class="form-section">
+        <div class="form-card">
+          <h3>⚙️ Configurações da Loja</h3>
+          <p>Edite as informações da sua loja</p>
+          <div class="config-section">
+            <div class="config-title">Informações da Loja</div>
+            <div class="fgrid">
+              <div class="fg"><label class="fl">Nome da Loja</label><input type="text" class="fi" id="cfg-nome"></div>
+              <div class="fg"><label class="fl">Dono / Responsável</label><input type="text" class="fi" id="cfg-dono"></div>
+            </div>
+            <div class="fgrid">
+              <div class="fg"><label class="fl">Tipo de Negócio</label><input type="text" class="fi" id="cfg-tipo"></div>
+              <div class="fg"><label class="fl">Cidade / Estado</label><input type="text" class="fi" id="cfg-local"></div>
+            </div>
+          </div>
+          <div class="config-section">
+            <div class="config-title">Metas e Finanças</div>
+            <div class="fgrid">
+              <div class="fg">
+                <label class="fl">Meta Mensal (R$)</label>
+                <div class="prefix-wrap">
+                  <span class="prefix-lbl">R$</span>
+                  <input type="number" class="prefix-inp" id="cfg-meta">
+                </div>
+              </div>
+              <div class="fg"><label class="fl">Freq. diária de vendas</label><input type="number" class="fi" id="cfg-freq"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <button class="btn btn-primary" onclick="salvarConfig()">💾 Salvar Alterações</button>
+            <button class="btn btn-danger" onclick="confirmLogout()">🚪 Sair da Conta</button>
+          </div>
+        </div>
+        <div class="form-card" style="margin-top:16px;">
+          <h3 style="color:var(--danger)">⚠️ Zona de Perigo</h3>
+          <p>Ações irreversíveis — use com cuidado</p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-danger" onclick="limparVendas()">🗑 Apagar todas as vendas</button>
+            <button class="btn btn-danger" onclick="limparTudo()">💥 Resetar sistema completo</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- Modal de adicionar cliente -->
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-title">👤 Novo Cliente</div>
+    <div class="modal-sub">Adicione um cliente à sua lista</div>
+    <div class="fg"><label class="fl">Nome completo</label><input type="text" class="fi" id="mc-nome" placeholder="João Silva"></div>
+    <div class="fg"><label class="fl">Telefone (opcional)</label><input type="text" class="fi" id="mc-fone" placeholder="(11) 99999-9999"></div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" onclick="addCliente()">Adicionar</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-cliente')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de venda detalhes -->
+<div class="modal-overlay" id="modal-venda">
+  <div class="modal">
+    <div class="modal-title" id="mv-title">Detalhes da Venda</div>
+    <div id="mv-body" style="font-size:14px;color:var(--muted);line-height:1.8;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-success btn-sm" id="mv-pagar" onclick="pagarVenda()">✅ Marcar como Pago</button>
+      <button class="btn btn-danger btn-sm" id="mv-del" onclick="deletarVenda()">🗑 Excluir</button>
+      <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-venda')">Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="dashboard.js"></script>
+</body>
+</html>
